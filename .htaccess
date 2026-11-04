@@ -1,8 +1,14 @@
 # Ifolala Jaya — Production Apache / cPanel Configuration
 
-# 1. Enforce HTTPS
+# 0. Disable Directory Listing & Block Internal Local Tools/Docs in Production
+Options -Indexes
+<FilesMatch "^(image-manager\.html|prd_ifolala_jaya\.md|skills\.md|\.gitignore)$">
+  Require all denied
+</FilesMatch>
+
 <IfModule mod_rewrite.c>
   RewriteEngine On
+  RewriteRule ^(scripts|\.agents|\.taste-skill)/ - [F,L]
   RewriteCond %{HTTPS} off
   RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 </IfModule>

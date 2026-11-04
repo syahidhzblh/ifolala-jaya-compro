@@ -244,44 +244,41 @@ function initEstimator() {
   const previewBox = document.getElementById('calc-preview-text');
   const submitBtn = document.getElementById('calc-send-btn');
 
-  if (!serviceSelect || !previewBox || !submitBtn) return;
+  if (!serviceSelect || !submitBtn) return;
 
-  function updateMessagePreview() {
-    const service = serviceSelect.value || "Canopy Carport";
-    const size = sizeInput.value.trim() || "Perkiraan 4 x 5 meter (20 m²)";
-    const material = materialSelect.value || "Alderon Twinwall Rangka Galvanis";
-    const loc = locationSelect.value || "Tangerang & Sekitarnya";
-    const note = noteInput.value.trim();
+  function buildConsultationMessage() {
+    const service = serviceSelect.value || "Canopy Carport / Teras";
+    const size = sizeInput ? sizeInput.value.trim() : "";
+    const material = materialSelect ? materialSelect.value : "";
+    const loc = locationSelect ? locationSelect.value : "";
+    const note = noteInput ? noteInput.value.trim() : "";
 
     let text = `Halo Ifolala Jaya, saya ingin berkonsultasi mengenai pengerjaan konstruksi/bengkel las:\n\n`;
     text += `• Layanan: ${service}\n`;
-    text += `• Estimasi Ukuran/Volume: ${size}\n`;
-    text += `• Pilihan/Preferensi Material: ${material}\n`;
-    text += `• Lokasi Proyek: ${loc}\n`;
-    if (note) {
-      text += `• Catatan Khusus: ${note}\n`;
-    }
+    if (size) text += `• Estimasi Ukuran/Volume: ${size}\n`;
+    if (material) text += `• Pilihan/Preferensi Material: ${material}\n`;
+    if (loc) text += `• Lokasi Proyek: ${loc}\n`;
+    if (note) text += `• Catatan Tambahan: ${note}\n`;
     text += `\nMohon informasi estimasi biaya dan jadwal survei lokasi. Terima kasih!`;
 
-    previewBox.textContent = text;
+    if (previewBox) {
+      previewBox.textContent = text;
+    }
     return text;
   }
 
   // Bind change and input events
   [serviceSelect, sizeInput, materialSelect, locationSelect, noteInput].forEach(element => {
     if (element) {
-      element.addEventListener('input', updateMessagePreview);
-      element.addEventListener('change', updateMessagePreview);
+      element.addEventListener('input', buildConsultationMessage);
+      element.addEventListener('change', buildConsultationMessage);
     }
   });
-
-  // Initial update
-  updateMessagePreview();
 
   // Submit button
   submitBtn.addEventListener('click', (e) => {
     e.preventDefault();
-    const finalMessage = updateMessagePreview();
+    const finalMessage = buildConsultationMessage();
     handleWhatsAppConversion('Interactive Estimator Tool', finalMessage);
   });
 }
@@ -304,10 +301,294 @@ function initContactForm() {
   });
 }
 
-// --- 7. Portfolio Filtering & Modal Details (FR-04) ---
+// --- 7. Security Helpers & Central Image Configuration (Single Source of Truth) ---
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function sanitizeAssetUrl(rawUrl) {
+  const url = String(rawUrl ?? '').trim();
+  // Hanya izinkan path relatif di dalam folder assets/ atau images/ (tolak javascript:, data:, atau path traversal ..)
+  if (!url || url.includes('..') || /^(?:javascript|data|vbscript|file|https?):/i.test(url)) {
+    return 'assets/images/hero.jpg';
+  }
+  if (!/^(?:assets\/images\/|images\/)[a-zA-Z0-9_\-./ ()]+\.(?:jpg|jpeg|png|webp|avif|svg)$/i.test(url)) {
+    return 'assets/images/hero.jpg';
+  }
+  return encodeURI(url);
+}
+
+// --- Dynamic Typography Engine ---
+function applyTypography(typography) {
+  if (!typography) return;
+  const displayFont = typography.displayFont || 'Anton';
+  const bodyFont = typography.bodyFont || 'Work Sans';
+  const headlineScale = typography.headlineScale || '1';
+  const bodySize = typography.bodySize || '17px';
+
+  document.documentElement.style.setProperty('--font-display', `"${displayFont}", -apple-system, sans-serif`);
+  document.documentElement.style.setProperty('--font-body', `"${bodyFont}", -apple-system, sans-serif`);
+  document.documentElement.style.setProperty('--headline-scale', headlineScale);
+  document.documentElement.style.setProperty('--body-size', bodySize);
+
+  const fontsToLoad = [displayFont, bodyFont].filter(f => f && typeof f === 'string');
+  const families = fontsToLoad.map(f => `family=${encodeURIComponent(f)}:wght@400;500;600;700`).join('&');
+
+  let fontLink = document.getElementById('dynamic-google-fonts');
+  if (!fontLink) {
+    fontLink = document.createElement('link');
+    fontLink.id = 'dynamic-google-fonts';
+    fontLink.rel = 'stylesheet';
+    document.head.appendChild(fontLink);
+  }
+  fontLink.href = `https://fonts.googleapis.com/css2?${families}&display=swap`;
+}
+
+function applyImageConfig(customData) {
+  const imgConfig = customData || window.IFOLALA_IMAGES;
+  if (!imgConfig) return;
+
+  // Sync Typography & Google Fonts
+  if (imgConfig.site && imgConfig.site.typography) {
+    applyTypography(imgConfig.site.typography);
+  } else if (imgConfig.profile && imgConfig.profile.typography) {
+    applyTypography(imgConfig.profile.typography);
+  } else if (imgConfig.typography) {
+    applyTypography(imgConfig.typography);
+  }
+
+  // 7.0A Sync Business Profile, Hero, Stats, & About Us
+  if (imgConfig.profile) {
+    const p = imgConfig.profile;
+    if (p.businessName) CONFIG.businessName = String(p.businessName);
+    const brandTitles = document.querySelectorAll('.brand .brand-title');
+    brandTitles.forEach(el => { if (p.businessName) el.textContent = p.businessName.toUpperCase(); });
+    const brandMeta = document.querySelector('.brand .brand-meta');
+    if (brandMeta && p.brandMeta) brandMeta.textContent = p.brandMeta;
+
+    const heroTitle = document.querySelector('.hero-monument-title');
+    if (heroTitle && p.heroTitle) heroTitle.textContent = p.heroTitle;
+    const heroStmt = document.querySelector('.hero-statement');
+    if (heroStmt && p.heroStatement) heroStmt.textContent = p.heroStatement;
+
+    const footerBio = document.querySelector('.footer-brand-bio');
+    if (footerBio && p.footerBio) footerBio.textContent = p.footerBio;
+
+    if (Array.isArray(p.stats) && p.stats.length > 0) {
+      const factCards = document.querySelectorAll('.facts-grid .fact-card');
+      p.stats.forEach((st, idx) => {
+        const card = factCards[idx];
+        if (!card) return;
+        const fig = card.querySelector('.fact-figure');
+        const tit = card.querySelector('.fact-title');
+        const note = card.querySelector('.fact-note');
+        if (fig) {
+          fig.setAttribute('data-target', String(st.value));
+          fig.setAttribute('data-suffix', st.suffix || '');
+          if (st.type === 'year') fig.setAttribute('data-type', 'year');
+          fig.textContent = `${st.value}${st.suffix || ''}`;
+        }
+        if (tit && st.title) tit.textContent = st.title;
+        if (note && st.note) note.textContent = st.note;
+      });
+    }
+
+    if (p.about) {
+      const aboutSec = document.getElementById('tentang-kami');
+      if (aboutSec) {
+        const aboutTitle = aboutSec.querySelector('.section-title');
+        const aboutLead = aboutSec.querySelector('.lead-paragraph');
+        const bodyParas = aboutSec.querySelectorAll('.body-paragraph');
+        if (aboutTitle && p.about.title) aboutTitle.textContent = p.about.title;
+        if (aboutLead && p.about.lead) aboutLead.textContent = p.about.lead;
+        if (bodyParas[0] && p.about.paragraph1) bodyParas[0].textContent = p.about.paragraph1;
+        if (bodyParas[1] && p.about.paragraph2) bodyParas[1].textContent = p.about.paragraph2;
+
+        if (Array.isArray(p.about.pillars)) {
+          const pillarItems = aboutSec.querySelectorAll('.core-pillars .pillar-item');
+          p.about.pillars.forEach((pil, idx) => {
+            const itemEl = pillarItems[idx];
+            if (!itemEl) return;
+            const n = itemEl.querySelector('.pillar-name');
+            const d = itemEl.querySelector('.pillar-desc');
+            if (n && pil.name) n.textContent = pil.name;
+            if (d && pil.desc) d.textContent = pil.desc;
+          });
+        }
+      }
+    }
+  }
+
+  // 7.0B Sync Contact Info, WhatsApp Number & Coverage Areas
+  if (imgConfig.contact) {
+    const c = imgConfig.contact;
+    if (c.waNumber) CONFIG.waNumber = String(c.waNumber).replace(/[^0-9]/g, '');
+    if (c.phoneDisplay) CONFIG.servicePhoneDisplay = String(c.phoneDisplay);
+    if (c.defaultWaMessage) CONFIG.defaultMessage = String(c.defaultWaMessage);
+
+    const contactCards = document.querySelectorAll('#kontak .contact-card-flat');
+    if (contactCards[0]) {
+      const val = contactCards[0].querySelector('.contact-val-large');
+      const lbl = contactCards[0].querySelector('.contact-label');
+      const note = contactCards[0].querySelector('.contact-val-note');
+      if (val && c.phoneDisplay) val.textContent = c.phoneDisplay;
+      if (lbl && c.ownerLabel) lbl.textContent = c.ownerLabel;
+      if (note && c.ownerNote) note.textContent = c.ownerNote;
+    }
+    if (contactCards[1]) {
+      const val = contactCards[1].querySelector('.contact-val-large');
+      const lbl = contactCards[1].querySelector('.contact-label');
+      const note = contactCards[1].querySelector('.contact-val-note');
+      if (val && c.hoursDisplay) val.textContent = c.hoursDisplay;
+      if (lbl && c.hoursLabel) lbl.textContent = c.hoursLabel;
+      if (note && c.hoursNote) note.textContent = c.hoursNote;
+    }
+    if (Array.isArray(c.areas) && c.areas.length > 0) {
+      const areasRow = document.querySelector('#kontak .areas-row');
+      if (areasRow) {
+        areasRow.innerHTML = c.areas.map(area => `<span class="area-pill">${escapeHtml(area)}</span>`).join('');
+      }
+    }
+  }
+
+  // 7.1 Sync Site Hero & Workshop Images
+  if (imgConfig.site) {
+    const heroImg = document.getElementById('hero-img');
+    if (heroImg && imgConfig.site.hero?.src) {
+      heroImg.src = sanitizeAssetUrl(imgConfig.site.hero.src);
+      if (imgConfig.site.hero.alt) heroImg.alt = String(imgConfig.site.hero.alt);
+    }
+    const workshopImg = document.getElementById('workshop-img');
+    if (workshopImg && imgConfig.site.workshop?.src) {
+      workshopImg.src = sanitizeAssetUrl(imgConfig.site.workshop.src);
+      if (imgConfig.site.workshop.alt) workshopImg.alt = String(imgConfig.site.workshop.alt);
+    }
+  }
+
+  // 7.2 Sync Service Content, Covers & Multi-Photo Galleries
+  if (imgConfig.services) {
+    Object.keys(SERVICES_DATA).forEach(key => {
+      const cfg = imgConfig.services[key];
+      if (!cfg) return;
+      if (cfg.title) SERVICES_DATA[key].title = cfg.title;
+      if (cfg.badge) SERVICES_DATA[key].badge = cfg.badge;
+      if (cfg.desc) SERVICES_DATA[key].desc = cfg.desc;
+      if (cfg.waMessage) SERVICES_DATA[key].waMessage = cfg.waMessage;
+      if (Array.isArray(cfg.specs)) SERVICES_DATA[key].specs = cfg.specs;
+      if (cfg.cover) {
+        SERVICES_DATA[key].image = sanitizeAssetUrl(cfg.cover);
+      }
+      if (Array.isArray(cfg.gallery) && cfg.gallery.length > 0) {
+        SERVICES_DATA[key].gallery = cfg.gallery.map(sanitizeAssetUrl);
+      } else {
+        SERVICES_DATA[key].gallery = [ sanitizeAssetUrl(SERVICES_DATA[key].image) ];
+      }
+
+      // Update Service Card DOM
+      const cardEl = document.getElementById(`service-${key}`);
+      if (cardEl) {
+        const titleEl = cardEl.querySelector('.service-unit-title');
+        const descEl = cardEl.querySelector('.service-unit-desc');
+        const tagsEl = cardEl.querySelector('.material-list');
+        if (titleEl && cfg.title) titleEl.textContent = cfg.title;
+        if (descEl && cfg.shortDesc) descEl.textContent = cfg.shortDesc;
+        if (tagsEl && Array.isArray(cfg.tags) && cfg.tags.length > 0) {
+          tagsEl.innerHTML = cfg.tags.map(t => `<span class="material-tag">${escapeHtml(t)}</span>`).join('');
+        }
+
+        const mediaWrap = cardEl.querySelector('.service-unit-media');
+        const imgEl = mediaWrap?.querySelector('img');
+        if (imgEl && SERVICES_DATA[key].image) {
+          imgEl.src = SERVICES_DATA[key].image;
+        }
+        if (mediaWrap) {
+          let countBadge = mediaWrap.querySelector('.media-gallery-count');
+          const totalPhotos = SERVICES_DATA[key].gallery.length;
+          if (totalPhotos > 1) {
+            if (!countBadge) {
+              countBadge = document.createElement('span');
+              countBadge.className = 'media-gallery-count';
+              mediaWrap.appendChild(countBadge);
+            }
+            countBadge.textContent = `${totalPhotos} Foto`;
+          } else if (countBadge) {
+            countBadge.remove();
+          }
+        }
+      }
+    });
+  }
+
+  // 7.3 Sync Portfolio Projects & Render Portfolio Cards Safely
+  if (Array.isArray(imgConfig.projects) && imgConfig.projects.length > 0) {
+    PROJECTS_DATA.length = 0;
+    imgConfig.projects.forEach(proj => {
+      const safeCover = sanitizeAssetUrl(proj.image);
+      const gallery = Array.isArray(proj.gallery) && proj.gallery.length > 0
+        ? proj.gallery.map(sanitizeAssetUrl)
+        : [safeCover];
+      PROJECTS_DATA.push({
+        ...proj,
+        image: safeCover,
+        gallery
+      });
+    });
+
+    const portfolioGrid = document.getElementById('portfolio-grid');
+    if (portfolioGrid) {
+      portfolioGrid.innerHTML = PROJECTS_DATA.map(proj => {
+        const countBadgeHtml = proj.gallery && proj.gallery.length > 1
+          ? `<span class="media-gallery-count">${Number(proj.gallery.length)} Foto</span>`
+          : '';
+        return `
+        <article class="project-item" data-category="${escapeHtml(proj.category)}" data-project-id="${escapeHtml(proj.id)}">
+          <div class="project-media">
+            <img src="${escapeHtml(proj.image)}" alt="${escapeHtml(proj.title)}" loading="lazy" width="400" height="260">
+            <span class="project-label-tag">${escapeHtml(proj.categoryLabel || 'Proyek')}</span>
+            ${countBadgeHtml}
+          </div>
+          <div class="project-content">
+            <h3 class="project-name">${escapeHtml(proj.title)}</h3>
+            <div class="project-place">${escapeHtml(proj.location || 'Tangerang & Jabodetabek')}</div>
+            <p class="project-summary">
+              ${escapeHtml(proj.shortDesc || proj.desc || '')}
+            </p>
+            <span class="project-action-link">Buka Spesifikasi Detail &rarr;</span>
+          </div>
+        </article>`;
+      }).join('');
+    }
+  }
+
+  // 7.4 Sync FAQs Safely
+  if (Array.isArray(imgConfig.faqs) && imgConfig.faqs.length > 0) {
+    const faqList = document.querySelector('#faq .faq-list');
+    if (faqList) {
+      faqList.innerHTML = imgConfig.faqs.map((item, idx) => `
+        <div class="faq-entry ${idx === 0 ? 'active' : ''}">
+          <button class="faq-toggle" type="button">
+            <span>${escapeHtml(item.question)}</span>
+            <span class="faq-chevron">+</span>
+          </button>
+          <div class="faq-content" ${idx === 0 ? 'style="max-height: 240px;"' : ''}>
+            <div class="faq-body">
+              ${escapeHtml(item.answer)}
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+  }
+}
+
+// --- 7B. Portfolio Filtering & Modal Details (FR-04) ---
 function initPortfolio() {
   const filterButtons = document.querySelectorAll('.filter-btn, .filter-button');
-  const projectCards = document.querySelectorAll('.portfolio-card, .project-item');
 
   // Filter click handling
   filterButtons.forEach(btn => {
@@ -316,6 +597,7 @@ function initPortfolio() {
       btn.classList.add('active');
 
       const filterCategory = btn.getAttribute('data-filter');
+      const projectCards = document.querySelectorAll('.portfolio-card, .project-item');
 
       projectCards.forEach(card => {
         const cardCategory = card.getAttribute('data-category');
@@ -330,27 +612,120 @@ function initPortfolio() {
     });
   });
 
-  // Card click opens Project Modal
-  projectCards.forEach(card => {
-    card.addEventListener('click', () => {
-      const projectId = card.getAttribute('data-project-id');
-      const project = PROJECTS_DATA.find(p => p.id === projectId);
-      if (project) {
-        openProjectModal(project);
-      }
-    });
+  // Card click opens Project Modal (Event Delegation on #portfolio-grid)
+  const portfolioGrid = document.getElementById('portfolio-grid') || document;
+  portfolioGrid.addEventListener('click', (e) => {
+    const card = e.target.closest('.portfolio-card, .project-item');
+    if (!card) return;
+    const projectId = card.getAttribute('data-project-id');
+    const project = PROJECTS_DATA.find(p => p.id === projectId);
+    if (project) {
+      openProjectModal(project);
+    }
   });
 }
 
-// --- 8. Modals System (Project & Service) ---
+// --- 8. Modals System (Project & Service with Multi-Photo Gallery) ---
 const modalOverlay = document.getElementById('universal-modal');
 const modalCloseBtn = document.getElementById('modal-close-btn');
+const modalMediaStage = document.getElementById('modal-media-stage');
 const modalImage = document.getElementById('modal-image');
+const modalPrevBtn = document.getElementById('modal-prev-btn');
+const modalNextBtn = document.getElementById('modal-next-btn');
+const modalPhotoCounter = document.getElementById('modal-photo-counter');
+const modalGalleryThumbs = document.getElementById('modal-gallery-thumbs');
 const modalBadge = document.getElementById('modal-badge');
 const modalTitle = document.getElementById('modal-title');
 const modalDesc = document.getElementById('modal-desc');
 const modalSpecs = document.getElementById('modal-specs-container');
 const modalWaBtn = document.getElementById('modal-wa-btn');
+
+let activeModalGallery = [];
+let activeModalSlideIndex = 0;
+let activeModalAltPrefix = '';
+
+function renderModalSlide(index) {
+  if (!activeModalGallery.length || !modalImage) return;
+  const total = activeModalGallery.length;
+  activeModalSlideIndex = ((index % total) + total) % total;
+
+  const targetSrc = activeModalGallery[activeModalSlideIndex];
+  modalImage.src = targetSrc;
+  modalImage.alt = `${activeModalAltPrefix} — Foto ${activeModalSlideIndex + 1}`;
+
+  if (modalPhotoCounter) {
+    modalPhotoCounter.textContent = `${activeModalSlideIndex + 1} / ${total}`;
+  }
+
+  if (modalGalleryThumbs) {
+    const thumbBtns = modalGalleryThumbs.querySelectorAll('.modal-thumb-btn');
+    thumbBtns.forEach((btn, idx) => {
+      btn.classList.toggle('active', idx === activeModalSlideIndex);
+    });
+  }
+}
+
+function setupModalGallery(imagesArray, titleText) {
+  const uniqueImages = Array.isArray(imagesArray) && imagesArray.length > 0
+    ? imagesArray.filter(Boolean).map(sanitizeAssetUrl)
+    : [];
+  activeModalGallery = uniqueImages;
+  activeModalAltPrefix = String(titleText || 'Detail Pekerjaan Ifolala Jaya');
+  activeModalSlideIndex = 0;
+
+  const hasMultiple = uniqueImages.length > 1;
+  if (modalMediaStage) {
+    modalMediaStage.classList.toggle('has-multiple', hasMultiple);
+  }
+  if (modalGalleryThumbs) {
+    modalGalleryThumbs.classList.toggle('has-multiple', hasMultiple);
+    if (hasMultiple) {
+      modalGalleryThumbs.innerHTML = uniqueImages.map((src, idx) => `
+        <button type="button" class="modal-thumb-btn ${idx === 0 ? 'active' : ''}" data-slide-idx="${idx}" aria-label="Lihat foto ${idx + 1}">
+          <img src="${escapeHtml(src)}" alt="${escapeHtml(activeModalAltPrefix)} thumbnail ${idx + 1}" loading="lazy">
+        </button>
+      `).join('');
+    } else {
+      modalGalleryThumbs.innerHTML = '';
+    }
+  }
+
+  renderModalSlide(0);
+}
+
+if (modalPrevBtn) {
+  modalPrevBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    renderModalSlide(activeModalSlideIndex - 1);
+  });
+}
+
+if (modalNextBtn) {
+  modalNextBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    renderModalSlide(activeModalSlideIndex + 1);
+  });
+}
+
+if (modalGalleryThumbs) {
+  modalGalleryThumbs.addEventListener('click', (e) => {
+    const btn = e.target.closest('.modal-thumb-btn');
+    if (!btn) return;
+    const idx = parseInt(btn.getAttribute('data-slide-idx'), 10);
+    if (!isNaN(idx)) renderModalSlide(idx);
+  });
+}
+
+document.addEventListener('keydown', (e) => {
+  if (!modalOverlay || !modalOverlay.classList.contains('active')) return;
+  if (e.key === 'Escape') {
+    closeModal();
+  } else if (e.key === 'ArrowLeft' && activeModalGallery.length > 1) {
+    renderModalSlide(activeModalSlideIndex - 1);
+  } else if (e.key === 'ArrowRight' && activeModalGallery.length > 1) {
+    renderModalSlide(activeModalSlideIndex + 1);
+  }
+});
 
 function openModal() {
   if (!modalOverlay) return;
@@ -377,20 +752,23 @@ if (modalOverlay) {
 function openProjectModal(project) {
   if (!modalTitle) return;
 
-  modalImage.src = project.image;
-  modalImage.alt = project.title;
+  const galleryList = Array.isArray(project.gallery) && project.gallery.length > 0
+    ? project.gallery
+    : [project.image];
+  setupModalGallery(galleryList, project.title);
+
   modalBadge.textContent = project.categoryLabel || "Portofolio Proyek";
   modalTitle.textContent = project.title;
   modalDesc.textContent = project.fullDesc || project.shortDesc;
 
-  // Render Specs
+  // Render Specs Safely
   let specsHtml = '';
   if (project.specs && project.specs.length > 0) {
     project.specs.forEach(item => {
       specsHtml += `
         <div class="modal-spec-row">
-          <span class="spec-title">${item.label}</span>
-          <span class="spec-val">${item.val}</span>
+          <span class="spec-title">${escapeHtml(item.label)}</span>
+          <span class="spec-val">${escapeHtml(item.val)}</span>
         </div>
       `;
     });
@@ -411,8 +789,11 @@ function openServiceModal(serviceKey) {
   const service = SERVICES_DATA[serviceKey];
   if (!service || !modalTitle) return;
 
-  modalImage.src = service.image;
-  modalImage.alt = service.title;
+  const galleryList = Array.isArray(service.gallery) && service.gallery.length > 0
+    ? service.gallery
+    : [service.image];
+  setupModalGallery(galleryList, service.title);
+
   modalBadge.textContent = service.badge || "Kategori Layanan";
   modalTitle.textContent = service.title;
   modalDesc.textContent = service.desc;
@@ -422,8 +803,8 @@ function openServiceModal(serviceKey) {
     service.specs.forEach(item => {
       specsHtml += `
         <div class="modal-spec-row">
-          <span class="spec-title">${item.label}</span>
-          <span class="spec-val">${item.val}</span>
+          <span class="spec-title">${escapeHtml(item.label)}</span>
+          <span class="spec-val">${escapeHtml(item.val)}</span>
         </div>
       `;
     });
@@ -461,31 +842,30 @@ function initServiceButtons() {
   });
 }
 
-// --- 9. FAQ Accordion Logic ---
+// --- 9. FAQ Accordion Logic (Event Delegation for Dynamic CMS FAQs) ---
 function initFaq() {
-  const faqItems = document.querySelectorAll('.faq-item, .faq-entry');
-  faqItems.forEach(item => {
-    const questionBtn = item.querySelector('.faq-question-btn, .faq-toggle');
-    const answer = item.querySelector('.faq-answer, .faq-content');
+  const faqList = document.querySelector('#faq .faq-list') || document;
+  faqList.addEventListener('click', (e) => {
+    const questionBtn = e.target.closest('.faq-question-btn, .faq-toggle');
+    if (!questionBtn) return;
 
-    if (!questionBtn || !answer) return;
+    const item = questionBtn.closest('.faq-item, .faq-entry');
+    const answer = item?.querySelector('.faq-answer, .faq-content');
+    if (!item || !answer) return;
 
-    questionBtn.addEventListener('click', () => {
-      const isActive = item.classList.contains('active');
+    const isActive = item.classList.contains('active');
+    const allItems = document.querySelectorAll('.faq-item, .faq-entry');
 
-      // Close all items
-      faqItems.forEach(otherItem => {
-        otherItem.classList.remove('active');
-        const otherAnswer = otherItem.querySelector('.faq-answer, .faq-content');
-        if (otherAnswer) otherAnswer.style.maxHeight = null;
-      });
-
-      // Toggle clicked item
-      if (!isActive) {
-        item.classList.add('active');
-        answer.style.maxHeight = answer.scrollHeight + 'px';
-      }
+    allItems.forEach(otherItem => {
+      otherItem.classList.remove('active');
+      const otherAnswer = otherItem.querySelector('.faq-answer, .faq-content');
+      if (otherAnswer) otherAnswer.style.maxHeight = null;
     });
+
+    if (!isActive) {
+      item.classList.add('active');
+      answer.style.maxHeight = answer.scrollHeight + 'px';
+    }
   });
 }
 
@@ -564,6 +944,7 @@ function initNavigation() {
       navMenu.classList.toggle('open');
       const isOpen = navMenu.classList.contains('open');
       mobileToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      document.body.style.overflow = isOpen ? 'hidden' : '';
     });
 
     // Close menu when clicking links
@@ -571,6 +952,7 @@ function initNavigation() {
       link.addEventListener('click', () => {
         navMenu.classList.remove('open');
         mobileToggle.setAttribute('aria-expanded', 'false');
+        document.body.style.overflow = '';
       });
     });
   }
@@ -619,7 +1001,8 @@ function initFloatingWidget() {
 }
 
 // --- Document Ready Initialization ---
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
+  applyImageConfig();
   initNavigation();
   initEstimator();
   initContactForm();
@@ -629,4 +1012,23 @@ document.addEventListener('DOMContentLoaded', () => {
   initStatsCounter();
   initGlobalWaButtons();
   initFloatingWidget();
+
+  // Jika dijalankan melalui Server CMS Node.js (http/https), sinkronkan juga dari /api/content
+  if (location.protocol === 'http:' || location.protocol === 'https:') {
+    try {
+      const hasLocalPreview =
+        (location.hostname === 'localhost' || location.hostname === '127.0.0.1') &&
+        localStorage.getItem('ifolala_image_config_override');
+      if (!hasLocalPreview) {
+        const res = await fetch('/api/content', { cache: 'no-store' });
+        if (res.ok) {
+          const liveCmsData = await res.json();
+          window.IFOLALA_IMAGES = liveCmsData;
+          applyImageConfig(liveCmsData);
+        }
+      }
+    } catch (e) {
+      // Gunakan fallback statis window.IFOLALA_IMAGES jika endpoint /api/content tidak aktif
+    }
+  }
 });

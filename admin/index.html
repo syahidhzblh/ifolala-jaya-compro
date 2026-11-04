@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <title>Ifolala Jaya — Admin Panel CMS</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/admin/admin.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+  <!-- =================================================================
+       1. LOGIN SCREEN
+       ================================================================= -->
+  <div class="login-screen" id="login-screen">
+    <div class="login-card">
+      <div class="login-brand-row">
+        <span class="brand-mark">IJ</span>
+        <div>
+          <div class="login-brand">IFOLALA JAYA</div>
+          <div style="font-size:12px; color:var(--ink-muted);">Content Management Studio</div>
+        </div>
+      </div>
+
+      <p class="login-sub">Masuk untuk mengelola katalog layanan, proyek portofolio, pustaka foto, dan kontak WhatsApp.</p>
+
+      <div class="login-error" id="login-error-box"></div>
+
+      <form id="login-form">
+        <div class="field" style="margin-bottom: 14px;">
+          <label for="login-username">Username</label>
+          <input type="text" id="login-username" value="admin" required autocomplete="username">
+        </div>
+        <div class="field" style="margin-bottom: 20px;">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" placeholder="Masukkan password..." required autocomplete="current-password">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 11px;" id="login-submit-btn">
+          Masuk
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =================================================================
+       2. SIDEBAR APP SHELL
+       ================================================================= -->
+  <div class="app-shell" id="cms-app" style="display: none;">
+
+    <!-- LEFT SIDEBAR -->
+    <aside class="app-sidebar" id="app-sidebar">
+      <div class="sidebar-top">
+        <a href="/admin" class="sidebar-brand">
+          <span class="brand-mark">IJ</span>
+          <div class="sidebar-brand-text">
+            <span class="sidebar-brand-name">IFOLALA JAYA</span>
+            <span class="sidebar-brand-scope">Admin Panel</span>
+          </div>
+        </a>
+        <button type="button" class="sidebar-close-btn" id="sidebar-close-btn" aria-label="Tutup Menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Menu CMS">
+        <!-- Group 1: Konten Utama -->
+        <div class="nav-group">
+          <div class="nav-group-label">Utama</div>
+
+          <button type="button" class="sidebar-link active" data-tab="panel-overview" data-title="Ikhtisar">
+            <span class="sidebar-link-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+              <span>Ikhtisar</span>
+            </span>
+          </button>
+
+          <button type="button" class="sidebar-link" data-tab="panel-services" data-title="Layanan">
+            <span class="sidebar-link-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+              <span>Layanan</span>
+            </span>
+            <span class="nav-count" id="nav-count-services">6</span>
+          </button>
+
+          <button type="button" class="sidebar-link" data-tab="panel-portfolio" data-title="Portofolio">
+            <span class="sidebar-link-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+              <span>Portofolio</span>
+            </span>
+            <span class="nav-count" id="nav-count-projects">6</span>
+          </button>
+
+          <button type="button" class="sidebar-link" data-tab="panel-media" data-title="Pustaka Media">
+            <span class="sidebar-link-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              <span>Pustaka Media</span>
+            </span>
+            <span class="nav-count" id="nav-count-media">51</span>
+          </button>
+        </div>
+
+        <!-- Group 2: Halaman & Informasi -->
+        <div class="nav-group">
+          <div class="nav-group-label">Konten</div>
+
+          <button type="button" class="sidebar-link" data-tab="panel-profile" data-title="Profil Bisnis">
+            <span class="sidebar-link-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>
+              <span>Profil Bisnis</span>
+            </span>
+          </button>
+
+          <button type="button" class="sidebar-link" data-tab="panel-contact" data-title="Kontak & Area">
+            <span class="sidebar-link-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              <span>Kontak &amp; Area</span>
+            </span>
+          </button>
+
+          <button type="button" class="sidebar-link" data-tab="panel-faq" data-title="FAQ">
+            <span class="sidebar-link-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              <span>FAQ</span>
+            </span>
+            <span class="nav-count" id="nav-count-faqs">6</span>
+          </button>
+        </div>
+
+        <!-- Group 3: Pengaturan -->
+        <div class="nav-group" style="margin-top: auto;">
+          <div class="nav-group-label">Sistem</div>
+
+          <button type="button" class="sidebar-link" data-tab="panel-settings" data-title="Pengaturan">
+            <span class="sidebar-link-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              <span>Pengaturan</span>
+            </span>
+          </button>
+
+          <button type="button" class="sidebar-link" data-tab="panel-security" data-title="Keamanan & Data">
+            <span class="sidebar-link-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <span>Keamanan &amp; Data</span>
+            </span>
+          </button>
+        </div>
+      </nav>
+
+      <!-- SIDEBAR FOOTER -->
+      <div class="sidebar-footer">
+        <div class="server-connection-row">
+          <span class="status-dot" id="sidebar-status-dot"></span>
+          <span id="cms-mode-note" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Server CMS Aktif</span>
+        </div>
+        <div class="sidebar-footer-actions">
+          <a href="/" target="_blank" class="btn btn-sm" style="justify-content:center;">
+            Lihat Website &nearr;
+          </a>
+          <button type="button" class="btn btn-sm btn-danger" id="btn-logout" title="Keluar dari sesi Admin">
+            Keluar
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MOBILE SIDEBAR BACKDROP -->
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+    <!-- MAIN CONTENT AREA -->
+    <div class="app-main">
+
+      <!-- TOP UTILITY BAR -->
+      <header class="app-topbar">
+        <div class="topbar-left">
+          <button type="button" class="mobile-sidebar-btn" id="mobile-sidebar-toggle" aria-label="Buka Menu Sidebar">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div class="breadcrumb">
+            <span class="breadcrumb-root">Admin Panel</span>
+            <span class="breadcrumb-sep">/</span>
+            <span class="breadcrumb-current" id="topbar-current-title">Ikhtisar &amp; Pintasan</span>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <span class="sync-badge" id="cms-status-pill">Tersinkronisasi</span>
+          <button type="button" class="btn btn-save" id="btn-save-cms" title="Pintasan: Ctrl + S">
+            Simpan Perubahan
+          </button>
+        </div>
+      </header>
+
+      <!-- WORKSPACE CANVAS -->
+      <main class="app-canvas">
+
+        <!-- =============================================================
+             PANEL 0: OVERVIEW & QUICK LAUNCHPAD
+             ============================================================= -->
+        <section class="cms-panel active" id="panel-overview">
+          <div class="panel-header">
+            <div>
+              <h1 class="panel-title">Ikhtisar</h1>
+              <p class="panel-desc" id="overview-finding-line">
+                Ringkasan status konten dan media website Ifolala Jaya.
+              </p>
+            </div>
+            <button type="button" class="btn btn-primary" onclick="switchToTab('panel-media'); document.getElementById('upload-file-input').click();">
+              + Upload Foto Baru
+            </button>
+          </div>
+
+          <!-- KPI Strip (Single Container Split by 1px Dividers) -->
+          <div class="kpi-strip">
+            <div class="kpi-cell">
+              <span class="kpi-label">Pustaka Foto</span>
+              <span class="kpi-value"><span id="stat-media-used">0</span> <span style="font-size:15px; color:var(--ink-muted); font-weight:400;">/ <span id="stat-media-total">51</span> foto</span></span>
+              <span class="kpi-sub"><span id="stat-media-unused">0</span> foto belum dipakai</span>
+            </div>
+            <div class="kpi-cell">
+              <span class="kpi-label">Proyek Portofolio</span>
+              <span class="kpi-value" id="stat-projects-count">6</span>
+              <span class="kpi-sub">Tayang di website</span>
+            </div>
+            <div class="kpi-cell">
+              <span class="kpi-label">Katalog Layanan</span>
+              <span class="kpi-value" id="stat-services-count">6</span>
+              <span class="kpi-sub">Aktif dengan galeri</span>
+            </div>
+            <div class="kpi-cell">
+              <span class="kpi-label">WhatsApp Utama</span>
+              <span class="kpi-value" id="stat-wa-display" style="font-size:20px;">0813-8244-3328</span>
+              <span class="kpi-sub">Tersimpan: <span id="stat-last-updated">-</span></span>
+            </div>
+          </div>
+
+          <!-- 3 Tugas Paling Sering (1 Klik) -->
+          <div class="quick-actions-grid">
+            <button type="button" class="action-tile" onclick="switchToTab('panel-portfolio'); triggerAddProject();">
+              <div>
+                <div class="action-tile-title">Tambah Proyek Baru</div>
+                <div class="action-tile-desc">Input data proyek dan upload foto dokumentasi hasil kerja.</div>
+              </div>
+              <span class="action-tile-cta">Tambah Proyek &rarr;</span>
+            </button>
+
+            <button type="button" class="action-tile" onclick="switchToTab('panel-services');">
+              <div>
+                <div class="action-tile-title">Atur Layanan &amp; Galeri</div>
+                <div class="action-tile-desc">Perbarui deskripsi, material, dan susunan foto tiap layanan.</div>
+              </div>
+              <span class="action-tile-cta">Buka Layanan &rarr;</span>
+            </button>
+
+            <button type="button" class="action-tile" onclick="switchToTab('panel-media');">
+              <div>
+                <div class="action-tile-title">Pustaka Media &amp; Upload</div>
+                <div class="action-tile-desc">Upload foto baru dari perangkat atau kelola arsip gambar.</div>
+              </div>
+              <span class="action-tile-cta">Buka Media &rarr;</span>
+            </button>
+          </div>
+
+          <!-- Ringkasan Foto Belum Terpakai -->
+          <div class="cms-card">
+            <div class="cms-card-head">
+              <div>
+                <div class="cms-card-title">Foto Belum Terpakai</div>
+                <div class="cms-card-sub">Klik foto untuk langsung memasangnya ke layanan atau proyek</div>
+              </div>
+              <button type="button" class="btn btn-sm" onclick="switchToTab('panel-media');">
+                Lihat Semua &rarr;
+              </button>
+            </div>
+            <div class="gallery-strip" id="overview-unused-strip" style="grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));"></div>
+          </div>
+        </section>
+
+        <!-- =============================================================
+             PANEL 1: KATALOG LAYANAN
+             ============================================================= -->
+        <section class="cms-panel" id="panel-services">
+          <div class="panel-header">
+            <div>
+              <h1 class="panel-title">Katalog Layanan</h1>
+              <p class="panel-desc">Pilih layanan di bawah untuk mengedit deskripsi, material, dan galeri fotonya.</p>
+            </div>
+          </div>
+
+          <!-- 6-Service Interactive Selector Strip -->
+          <div class="service-selector-strip" id="service-selector-strip"></div>
+
+          <!-- Active Service Split Studio -->
+          <div id="active-service-studio"></div>
+        </section>
+
+        <!-- =============================================================
+             PANEL 2: PORTOFOLIO PROYEK
+             ============================================================= -->
+        <section class="cms-panel" id="panel-portfolio">
+          <div class="panel-header">
+            <div>
+              <h1 class="panel-title">Portofolio Proyek</h1>
+              <p class="panel-desc">Kelola daftar proyek dan dokumentasi foto hasil pengerjaan.</p>
+            </div>
+            <button type="button" class="btn btn-primary" id="btn-add-project">
+              + Tambah Proyek
+            </button>
+          </div>
+
+          <!-- Visual Project Cards Grid -->
+          <div class="portfolio-cards-grid" id="portfolio-cards-grid" style="margin-bottom: 24px;"></div>
+
+          <!-- Active Project Detail Studio -->
+          <div id="active-project-studio"></div>
+        </section>
+
+        <!-- =============================================================
+             PANEL 3: PUSTAKA MEDIA
+             ============================================================= -->
+        <section class="cms-panel" id="panel-media">
+          <div class="panel-header">
+            <div>
+              <h1 class="panel-title">Pustaka Media</h1>
+              <p class="panel-desc">Upload dan kelola seluruh foto aset website.</p>
+            </div>
+            <button type="button" class="btn" id="btn-sync-disk">
+              Sinkronkan Folder
+            </button>
+          </div>
+
+          <!-- Upload Dropzone -->
+          <div class="upload-dropzone" id="upload-dropzone">
+            <div style="font-size: 15px; font-weight: 600; color: #fff; margin-bottom: 4px;">
+              Tarik file foto ke sini atau klik tombol di bawah
+            </div>
+            <p style="color:var(--ink-secondary); font-size:13px; margin-bottom:14px;">
+              Format JPG, PNG, WebP (maks. 8 MB/file).
+            </p>
+            <input type="file" id="upload-file-input" accept="image/jpeg,image/png,image/webp" multiple style="display:none;">
+            <button type="button" class="btn btn-primary" onclick="document.getElementById('upload-file-input').click()">
+              Pilih Foto...
+            </button>
+            <div id="upload-progress-text" style="margin-top:10px; font-size:12.5px; color:var(--accent);"></div>
+          </div>
+
+          <!-- Gambar Utama Hero & Bengkel -->
+          <div class="grid-2" id="site-images-grid" style="margin-bottom: 24px;"></div>
+
+          <!-- Toolbar Filter Pustaka -->
+          <div class="library-toolbar">
+            <div class="filter-pills">
+              <button type="button" class="pill-btn active" data-lib-filter="all">Semua Foto</button>
+              <button type="button" class="pill-btn" data-lib-filter="used">Terpakai</button>
+              <button type="button" class="pill-btn" data-lib-filter="unused">Belum Terpakai</button>
+              <button type="button" class="pill-btn" data-lib-filter="images">Dokumentasi (images/)</button>
+              <button type="button" class="pill-btn" data-lib-filter="assets/images">Aset Utama (assets/)</button>
+            </div>
+            <div class="field" style="min-width: 240px;">
+              <input type="search" id="lib-search-input" placeholder="Cari foto...">
+            </div>
+          </div>
+
+          <div class="library-grid" id="library-editor-grid"></div>
+        </section>
+
+        <!-- =============================================================
+             PANEL 4: PROFIL BISNIS
+             ============================================================= -->
+        <section class="cms-panel" id="panel-profile">
+          <div class="panel-header">
+            <div>
+              <h1 class="panel-title">Profil &amp; Tentang Kami</h1>
+              <p class="panel-desc">Atur teks utama beranda, cerita profil, dan angka statistik.</p>
+            </div>
+          </div>
+          <div id="profile-editor-container"></div>
+        </section>
+
+        <!-- =============================================================
+             PANEL 5: KONTAK & WILAYAH
+             ============================================================= -->
+        <section class="cms-panel" id="panel-contact">
+          <div class="panel-header">
+            <div>
+              <h1 class="panel-title">Kontak &amp; Wilayah</h1>
+              <p class="panel-desc">Atur nomor WhatsApp, jam operasional, dan wilayah layanan.</p>
+            </div>
+          </div>
+          <div id="contact-editor-container"></div>
+        </section>
+
+        <!-- =============================================================
+             PANEL 6: FAQ
+             ============================================================= -->
+        <section class="cms-panel" id="panel-faq">
+          <div class="panel-header">
+            <div>
+              <h1 class="panel-title">Tanya Jawab (FAQ)</h1>
+              <p class="panel-desc">Kelola daftar pertanyaan dan jawaban yang tampil di website.</p>
+            </div>
+            <button type="button" class="btn btn-primary" id="btn-add-faq">
+              + Tambah Pertanyaan
+            </button>
+          </div>
+          <div class="faq-accordion-list" id="faq-editor-grid"></div>
+        </section>
+
+        <!-- =============================================================
+             PANEL 7: PENGATURAN (SETTINGS) & FONT
+             ============================================================= -->
+        <section class="cms-panel" id="panel-settings">
+          <div class="panel-header">
+            <div>
+              <h1 class="panel-title">Pengaturan Tampilan &amp; Tipografi</h1>
+              <p class="panel-desc">Kelola font website utama, ukuran teks judul dan paragraf, serta preview langsung.</p>
+            </div>
+          </div>
+
+          <div id="settings-editor-container"></div>
+        </section>
+
+        <!-- =============================================================
+             PANEL 8: KEAMANAN & BACKUP
+             ============================================================= -->
+        <section class="cms-panel" id="panel-security">
+          <div class="panel-header">
+            <div>
+              <h1 class="panel-title">Keamanan &amp; Backup</h1>
+              <p class="panel-desc">Ganti akun login admin dan cadangkan data CMS.</p>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="cms-card">
+              <div class="cms-card-head">
+                <div>
+                  <div class="cms-card-title">Akun Admin</div>
+                  <div class="cms-card-sub">Ganti username atau password login</div>
+                </div>
+              </div>
+              <form id="change-password-form" style="display:flex; flex-direction:column; gap:14px;">
+                <div class="field">
+                  <label>Username Admin</label>
+                  <input type="text" id="sec-username" value="admin" required>
+                </div>
+                <div class="field">
+                  <label>Password Saat Ini</label>
+                  <input type="password" id="sec-current-pass" placeholder="Password saat ini..." required>
+                </div>
+                <div class="field">
+                  <label>Password Baru (Minimal 6 karakter)</label>
+                  <input type="password" id="sec-new-pass" placeholder="Password baru..." required minlength="6">
+                </div>
+                <button type="submit" class="btn btn-primary" style="align-self:flex-start;">
+                  Simpan Akun
+                </button>
+              </form>
+            </div>
+
+            <div class="cms-card">
+              <div class="cms-card-head">
+                <div>
+                  <div class="cms-card-title">Cadangan Data (Backup)</div>
+                  <div class="cms-card-sub">Unduh file data JSON atau pulihkan dari cadangan lama</div>
+                </div>
+              </div>
+              <p style="color:var(--ink-secondary); font-size:13.5px;">
+                Server secara otomatis membuat file cadangan <code>data/cms-data.backup.json</code> setiap kali Anda menekan tombol Simpan. Anda juga dapat mengunduh salinan JSON ke perangkat Anda kapan saja.
+              </p>
+              <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:6px;">
+                <button type="button" class="btn btn-primary" id="btn-export-json">
+                  Unduh Backup JSON (`cms-data.json`)
+                </button>
+                <input type="file" id="import-json-input" accept="application/json,.json" style="display:none;">
+                <button type="button" class="btn" onclick="document.getElementById('import-json-input').click()">
+                  Impor / Restore dari File JSON...
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- =================================================================
+       3. FLOATING UNSAVED CHANGES BAR
+       ================================================================= -->
+  <div class="unsaved-bar" id="unsaved-bar">
+    <div class="unsaved-bar-text">
+      <span class="status-dot dirty"></span>
+      <span>Anda memiliki perubahan yang belum disimpan ke server.</span>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button type="button" class="btn btn-sm" id="btn-discard-changes">Batalkan</button>
+      <button type="button" class="btn btn-sm btn-save" onclick="document.getElementById('btn-save-cms').click()">
+        Simpan Sekarang (Ctrl+S)
+      </button>
+    </div>
+  </div>
+
+  <!-- =================================================================
+       4. PHOTO PICKER MODAL
+       ================================================================= -->
+  <div class="cms-modal" id="photo-picker-modal">
+    <div class="cms-modal-box">
+      <div class="cms-modal-head">
+        <div>
+          <div class="cms-card-title" id="picker-modal-title">Pilih Foto dari Pustaka</div>
+          <div class="cms-card-sub" id="picker-modal-sub">Klik foto untuk memilih.</div>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <select id="picker-folder-select" style="background:var(--bg); border:1px solid var(--border); padding:7px 11px; border-radius:4px;">
+            <option value="all">Semua Folder</option>
+            <option value="unused">Belum Dipakai Saja</option>
+            <option value="images">Folder Dokumentasi (images/)</option>
+            <option value="assets/images">Folder Utama (assets/images/)</option>
+          </select>
+          <button type="button" class="btn btn-sm" id="picker-close-btn">Tutup &times;</button>
+        </div>
+      </div>
+      <div class="cms-modal-body">
+        <div class="picker-grid" id="picker-items-grid"></div>
+      </div>
+      <div class="cms-modal-foot">
+        <span class="cms-card-sub" id="picker-count-info">0 foto dipilih</span>
+        <div style="display:flex; gap:10px;">
+          <button type="button" class="btn" id="picker-cancel-btn">Batal</button>
+          <button type="button" class="btn btn-primary" id="picker-apply-btn">Terapkan Pilihan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================================================================
+       5. LIGHTBOX MODAL & QUICK ASSIGN
+       ================================================================= -->
+  <div class="cms-modal" id="lightbox-modal">
+    <div class="cms-modal-box" style="max-width: 880px;">
+      <div class="cms-modal-head">
+        <div class="cms-card-title" id="lightbox-title">Preview Foto</div>
+        <button type="button" class="btn btn-sm" id="lightbox-close-btn">Tutup &times;</button>
+      </div>
+      <div class="cms-modal-body" style="text-align:center; background:#050608;">
+        <img id="lightbox-img" src="" alt="" style="max-width:100%; max-height:68vh; object-fit:contain; margin:0 auto;">
+      </div>
+      <div class="cms-modal-foot" style="flex-wrap:wrap; gap:10px;">
+        <span id="lightbox-path" style="font-family:monospace; font-size:12px; color:var(--ink-secondary);"></span>
+        <div style="display:flex; gap:8px; align-items:center;" id="lightbox-actions"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cms-toast" id="cms-toast">Berhasil disimpan!</div>
+
+  <script src="../js/images-config.js"></script>
+  <script src="/admin/admin.js"></script>
+</body>
+</html>

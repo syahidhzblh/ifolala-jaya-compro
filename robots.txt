@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /image-manager.html
+Disallow: /scripts/
 
 Sitemap: https://ifolalajaya.com/sitemap.xml

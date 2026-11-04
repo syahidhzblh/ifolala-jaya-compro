@@ -1,0 +1,1654 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <title>Ifolala Jaya — Visual Image & Portfolio Manager (Local Only)</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0d0f12;
+      --surface: #161a20;
+      --surface-hover: #1f252e;
+      --border: #272e3a;
+      --ink: #f4f4f5;
+      --ink-secondary: #d4d4d8;
+      --ink-muted: #9ca3af;
+      --accent: #f59e0b;
+      --accent-ink: #090a0d;
+      --green: #25d366;
+      --green-ink: #061e0e;
+      --danger: #ef4444;
+      --font-display: 'Anton', sans-serif;
+      --font-body: 'Work Sans', sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background-color: var(--bg);
+      color: var(--ink);
+      font-size: 15px;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      outline: none;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    /* Top Bar */
+    .manager-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background-color: rgba(13, 15, 18, 0.96);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .brand-col {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: 1.45rem;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: #fff;
+    }
+
+    .badge-pill {
+      background-color: var(--surface-hover);
+      color: var(--accent);
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      font-weight: 600;
+      font-size: 13.5px;
+      background-color: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      transition: background-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .btn:hover {
+      background-color: var(--surface-hover);
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover {
+      background-color: #d97706;
+    }
+
+    .btn-success {
+      background-color: var(--green);
+      color: var(--green-ink);
+      border-color: var(--green);
+    }
+
+    .btn-success:hover {
+      background-color: #1ebd56;
+    }
+
+    .btn-danger {
+      background-color: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
+    .btn-danger:hover {
+      background-color: var(--danger);
+      color: #fff;
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+
+    /* Status Banner */
+    .status-strip {
+      background-color: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--ink-secondary);
+      flex-wrap: wrap;
+    }
+
+    .stats-inline {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .stats-inline strong {
+      color: var(--accent);
+    }
+
+    /* Navigation Tabs */
+    .tabs-bar {
+      display: flex;
+      gap: 4px;
+      padding: 16px 28px 0 28px;
+      border-bottom: 1px solid var(--border);
+      background-color: var(--bg);
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      padding: 12px 20px;
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--ink-muted);
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover {
+      color: #fff;
+    }
+
+    .tab-btn.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+      background-color: var(--surface);
+    }
+
+    /* Main Workspace */
+    .workspace {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 28px;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .panel-intro {
+      margin-bottom: 24px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      font-family: var(--font-display);
+      font-size: 1.8rem;
+      text-transform: uppercase;
+      color: #fff;
+      line-height: 1.1;
+    }
+
+    .panel-subtitle {
+      color: var(--ink-secondary);
+      font-size: 14px;
+      margin-top: 4px;
+    }
+
+    /* Cards & Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+      gap: 24px;
+    }
+
+    .slot-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .slot-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .slot-title {
+      font-family: var(--font-display);
+      font-size: 1.3rem;
+      text-transform: uppercase;
+      color: #fff;
+    }
+
+    .slot-meta {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    .cover-preview {
+      position: relative;
+      height: 230px;
+      background-color: var(--bg);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .cover-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .cover-path-tag {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      right: 8px;
+      background-color: rgba(13, 15, 18, 0.9);
+      color: var(--ink-secondary);
+      padding: 5px 10px;
+      font-size: 12px;
+      font-family: monospace;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Multi-photo Gallery Strip inside Card */
+    .gallery-box {
+      background-color: var(--bg);
+      padding: 14px;
+      border: 1px solid var(--border);
+    }
+
+    .gallery-box-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .gallery-strip {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+
+    .gallery-thumb-item {
+      position: relative;
+      width: 96px;
+      height: 76px;
+      flex-shrink: 0;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .gallery-thumb-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .gallery-thumb-controls {
+      position: absolute;
+      inset: 0;
+      background-color: rgba(13, 15, 18, 0.78);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+
+    .gallery-thumb-item:hover .gallery-thumb-controls {
+      opacity: 1;
+    }
+
+    .thumb-ctrl-btn {
+      width: 24px;
+      height: 24px;
+      background-color: var(--surface-hover);
+      color: #fff;
+      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border);
+    }
+
+    .thumb-ctrl-btn:hover {
+      background-color: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .thumb-index-badge {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      background-color: rgba(13, 15, 18, 0.88);
+      color: var(--accent);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 5px;
+    }
+
+    /* Form Controls */
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .field input, .field select, .field textarea {
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      font-size: 13.5px;
+      color: #fff;
+    }
+
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: var(--accent);
+    }
+
+    /* Library Grid (51 Photos) */
+    .library-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .filter-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      background-color: var(--surface);
+      color: var(--ink-secondary);
+      border: 1px solid var(--border);
+    }
+
+    .pill-btn.active {
+      background-color: #fff;
+      color: var(--bg);
+      border-color: #fff;
+    }
+
+    .library-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 18px;
+    }
+
+    .lib-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .lib-card.is-used {
+      border-color: rgba(37, 211, 102, 0.45);
+    }
+
+    .lib-thumb {
+      position: relative;
+      height: 175px;
+      background-color: var(--bg);
+      overflow: hidden;
+      cursor: zoom-in;
+    }
+
+    .lib-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.2s ease;
+    }
+
+    .lib-thumb:hover img {
+      transform: scale(1.04);
+    }
+
+    .lib-folder-tag {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background-color: rgba(13, 15, 18, 0.88);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+    }
+
+    .lib-status-tag {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+    }
+
+    .lib-status-tag.used {
+      background-color: var(--green);
+      color: var(--green-ink);
+    }
+
+    .lib-status-tag.unused {
+      background-color: rgba(13, 15, 18, 0.85);
+      color: var(--ink-muted);
+    }
+
+    .lib-body {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-grow: 1;
+    }
+
+    .lib-label-input {
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      padding: 5px 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #fff;
+      width: 100%;
+    }
+
+    .lib-meta {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      font-family: monospace;
+      word-break: break-all;
+    }
+
+    .lib-usages {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: auto;
+    }
+
+    .usage-chip {
+      background-color: var(--bg);
+      color: var(--accent);
+      font-size: 11px;
+      padding: 2px 6px;
+      border: 1px solid var(--border);
+    }
+
+    /* Picker Modal */
+    .picker-modal {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(5, 7, 10, 0.88);
+      z-index: 500;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .picker-modal.active {
+      display: flex;
+    }
+
+    .picker-box {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      width: 100%;
+      max-width: 1160px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .picker-head {
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .picker-body {
+      padding: 20px 24px;
+      overflow-y: auto;
+      flex-grow: 1;
+    }
+
+    .picker-foot {
+      padding: 14px 24px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: var(--bg);
+    }
+
+    .picker-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 14px;
+    }
+
+    .picker-item {
+      background-color: var(--bg);
+      border: 2px solid var(--border);
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+
+    .picker-item:hover {
+      transform: translateY(-2px);
+    }
+
+    .picker-item.selected {
+      border-color: var(--accent);
+    }
+
+    .picker-item img {
+      width: 100%;
+      height: 130px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .picker-item-caption {
+      padding: 8px;
+      font-size: 12px;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .picker-check {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 24px;
+      height: 24px;
+      background-color: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 700;
+      font-size: 13px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .picker-item.selected .picker-check {
+      display: inline-flex;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background-color: var(--green);
+      color: var(--green-ink);
+      padding: 12px 20px;
+      font-weight: 600;
+      z-index: 900;
+      transform: translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    @media (max-width: 768px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="manager-header">
+    <div class="brand-col">
+      <span class="brand-title">IFOLALA JAYA — IMAGE MANAGER</span>
+      <span class="badge-pill" id="unsaved-indicator">Sinkron dengan Konfigurasi</span>
+    </div>
+
+    <div class="header-actions">
+      <a href="index.html" target="_blank" class="btn" id="btn-open-preview">
+        Buka &amp; Preview Website &nearr;
+      </a>
+      <button type="button" class="btn" id="btn-copy-code">
+        Salin Kode Config
+      </button>
+      <button type="button" class="btn btn-danger" id="btn-reset-default">
+        Reset Default
+      </button>
+      <button type="button" class="btn btn-success" id="btn-save-file">
+        Simpan ke js/images-config.js
+      </button>
+    </div>
+  </header>
+
+  <!-- STATUS STRIP -->
+  <div class="status-strip">
+    <div class="stats-inline" id="stats-summary">
+      <span>Total Pustaka: <strong id="stat-total">0</strong> foto</span>
+      <span>Terpakai di Web: <strong id="stat-used">0</strong> foto</span>
+      <span>Belum Terpakai (WhatsApp): <strong id="stat-unused">0</strong> foto</span>
+    </div>
+    <div>
+      Semua perubahan otomatis aktif di Preview Browser ini. Klik <strong>Simpan ke js/images-config.js</strong> untuk menyimpan permanen.
+    </div>
+  </div>
+
+  <!-- NAVIGATION TABS -->
+  <nav class="tabs-bar">
+    <button type="button" class="tab-btn active" data-tab="tab-services">1. Layanan &amp; Galeri (6 Layanan)</button>
+    <button type="button" class="tab-btn" data-tab="tab-portfolio">2. Portofolio Proyek &amp; Galeri</button>
+    <button type="button" class="tab-btn" data-tab="tab-site">3. Gambar Utama (Hero &amp; Bengkel)</button>
+    <button type="button" class="tab-btn" data-tab="tab-library">4. Pustaka 51 Foto (Semua Aset &amp; WhatsApp)</button>
+  </nav>
+
+  <!-- WORKSPACE -->
+  <main class="workspace">
+
+    <!-- TAB 1: SERVICES -->
+    <section class="tab-panel active" id="tab-services">
+      <div class="panel-intro">
+        <div>
+          <h1 class="panel-title">Gambar Sampul &amp; Galeri 6 Layanan</h1>
+          <p class="panel-subtitle">Atur foto utama kartu layanan dan tambahkan beberapa foto sekaligus untuk ditampilkan sebagai slide galeri di pop-up detail layanan.</p>
+        </div>
+      </div>
+      <div class="grid-2" id="services-manager-grid"></div>
+    </section>
+
+    <!-- TAB 2: PORTFOLIO -->
+    <section class="tab-panel" id="tab-portfolio">
+      <div class="panel-intro">
+        <div>
+          <h1 class="panel-title">Portofolio Proyek &amp; Galeri Multi-Foto</h1>
+          <p class="panel-subtitle">Kelola kartu proyek portofolio, ubah foto sampul, tambahkan dokumentasi foto lapangan dari WhatsApp, atau tambah proyek baru.</p>
+        </div>
+        <button type="button" class="btn btn-primary" id="btn-add-project">
+          + Tambah Proyek Portofolio Baru
+        </button>
+      </div>
+      <div class="grid-2" id="portfolio-manager-grid"></div>
+    </section>
+
+    <!-- TAB 3: SITE HERO & WORKSHOP -->
+    <section class="tab-panel" id="tab-site">
+      <div class="panel-intro">
+        <div>
+          <h1 class="panel-title">Gambar Utama Halaman (Hero &amp; Tentang Kami)</h1>
+          <p class="panel-subtitle">Pilih foto terbaik beresolusi lanskap untuk latar belakang Hero Monumental dan foto profil Bengkel Las Ifolala Jaya.</p>
+        </div>
+      </div>
+      <div class="grid-2" id="site-manager-grid"></div>
+    </section>
+
+    <!-- TAB 4: FULL LIBRARY (51 PHOTOS) -->
+    <section class="tab-panel" id="tab-library">
+      <div class="panel-intro">
+        <div>
+          <h1 class="panel-title">Katalog Pustaka 51 Foto (`assets/images` &amp; `images/`)</h1>
+          <p class="panel-subtitle">Klik foto untuk memperbesar, beri nama/catatan agar mudah dikenali, atau langsung pasang foto ke Layanan/Portofolio.</p>
+        </div>
+        <button type="button" class="btn btn-primary" id="btn-register-custom-path">
+          + Daftarkan Path Foto Baru
+        </button>
+      </div>
+
+      <div class="library-toolbar">
+        <div class="filter-pills" id="library-filters">
+          <button type="button" class="pill-btn active" data-lib-filter="all">Semua Foto</button>
+          <button type="button" class="pill-btn" data-lib-filter="used">Sudah Dipakai di Web</button>
+          <button type="button" class="pill-btn" data-lib-filter="unused">Belum Terpakai (Siap Dipasang)</button>
+          <button type="button" class="pill-btn" data-lib-filter="images">Folder WhatsApp (`images/`)</button>
+          <button type="button" class="pill-btn" data-lib-filter="assets/images">Folder Utama (`assets/images/`)</button>
+        </div>
+        <div class="field" style="min-width: 260px;">
+          <input type="search" id="library-search" placeholder="Cari nama file atau label foto...">
+        </div>
+      </div>
+
+      <div class="library-grid" id="library-manager-grid"></div>
+    </section>
+
+  </main>
+
+  <!-- MODAL PICKER FOR SELECTING SINGLE OR MULTIPLE PHOTOS -->
+  <div class="picker-modal" id="photo-picker-modal">
+    <div class="picker-box">
+      <div class="picker-head">
+        <div>
+          <h2 class="slot-title" id="picker-title">Pilih Foto dari Pustaka</h2>
+          <p class="slot-meta" id="picker-subtitle">Klik satu atau beberapa foto untuk dimasukkan ke slot ini.</p>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <select id="picker-folder-filter" style="background:var(--bg); border:1px solid var(--border); padding:7px 12px;">
+            <option value="all">Semua Folder (51 Foto)</option>
+            <option value="unused">Belum Dipakai Saja</option>
+            <option value="images">Folder WhatsApp (images/)</option>
+            <option value="assets/images">Folder Utama (assets/images/)</option>
+          </select>
+          <button type="button" class="btn btn-sm" id="picker-close-btn">Tutup &times;</button>
+        </div>
+      </div>
+      <div class="picker-body">
+        <div class="picker-grid" id="picker-grid"></div>
+      </div>
+      <div class="picker-foot">
+        <div id="picker-selection-info" class="slot-meta">0 foto dipilih</div>
+        <div style="display:flex; gap:10px;">
+          <button type="button" class="btn" id="picker-cancel-btn">Batal</button>
+          <button type="button" class="btn btn-primary" id="picker-confirm-btn">Terapkan Pilihan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIGHTBOX PREVIEW MODAL -->
+  <div class="picker-modal" id="lightbox-modal">
+    <div class="picker-box" style="max-width: 900px;">
+      <div class="picker-head">
+        <h2 class="slot-title" id="lightbox-title">Preview Foto</h2>
+        <button type="button" class="btn btn-sm" onclick="closeLightbox()">Tutup &times;</button>
+      </div>
+      <div class="picker-body" style="text-align:center; background:#050608;">
+        <img id="lightbox-img" src="" alt="" style="max-width:100%; max-height:70vh; object-fit:contain; margin:0 auto;">
+      </div>
+      <div class="picker-foot">
+        <span id="lightbox-path" style="font-family:monospace; font-size:12.5px; color:var(--ink-secondary);"></span>
+        <div style="display:flex; gap:8px;" id="lightbox-quick-assign"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast-msg">Tersimpan!</div>
+
+  <script src="js/images-config.js"></script>
+  <script>
+    // SECURITY GUARD: Hanya izinkan halaman Image Manager dijalankan di environment lokal
+    (function enforceLocalOnlyAccess() {
+      const isLocalEnv =
+        location.protocol === 'file:' ||
+        location.hostname === 'localhost' ||
+        location.hostname === '127.0.0.1' ||
+        location.hostname === '::1';
+      if (!isLocalEnv) {
+        document.body.innerHTML = '<div style="padding:60px;text-align:center;font-family:sans-serif;color:#f4f4f5;"><h1>403 — Akses Ditolak</h1><p>Halaman Image Manager hanya dapat dijalankan di komputer lokal (localhost / file://).</p></div>';
+        throw new Error('Image Manager diblokir pada domain publik.');
+      }
+    })();
+
+    const SERVICE_LABELS = {
+      canopy: "Canopy Carport & Teras",
+      kusen: "Kusen Aluminium",
+      partisi: "Partisi & Pintu Aluminium",
+      balkon: "Balkon Minimalis & Kaca",
+      railing: "Railing Tangga Custom",
+      pagar: "Pagar & Gerbang Rumah"
+    };
+
+    // Deep clone active configuration
+    let state = JSON.parse(JSON.stringify(window.IFOLALA_IMAGES));
+    let activeLibFilter = 'all';
+    let libSearchQuery = '';
+
+    // Picker state
+    let pickerConfig = {
+      mode: 'single', // 'single' | 'multiple'
+      selected: [],
+      onConfirm: null
+    };
+
+    function showToast(text) {
+      const t = document.getElementById('toast-msg');
+      t.textContent = text;
+      t.classList.add('show');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
+    function persistPreviewState() {
+      state.lastUpdated = new Date().toISOString().slice(0, 10);
+      localStorage.setItem('ifolala_image_config_override', JSON.stringify(state));
+      const badge = document.getElementById('unsaved-indicator');
+      badge.textContent = 'Preview Aktif di Browser (Klik Simpan untuk Permanen)';
+      badge.style.color = '#25d366';
+      renderAll();
+    }
+
+    // Calculate where each photo is used across site, services, and projects
+    function getUsageMap() {
+      const map = new Map();
+      const addUsage = (src, label) => {
+        if (!src) return;
+        if (!map.has(src)) map.set(src, []);
+        const list = map.get(src);
+        if (!list.includes(label)) list.push(label);
+      };
+
+      if (state.site?.hero?.src) addUsage(state.site.hero.src, 'Hero Utama');
+      if (state.site?.workshop?.src) addUsage(state.site.workshop.src, 'Foto Bengkel');
+
+      Object.entries(state.services || {}).forEach(([key, svc]) => {
+        const name = SERVICE_LABELS[key] || key;
+        if (svc.cover) addUsage(svc.cover, `Sampul ${name}`);
+        (svc.gallery || []).forEach(img => addUsage(img, `Galeri ${name}`));
+      });
+
+      (state.projects || []).forEach(proj => {
+        if (proj.image) addUsage(proj.image, `Sampul: ${proj.title}`);
+        (proj.gallery || []).forEach(img => addUsage(img, `Proyek: ${proj.title}`));
+      });
+
+      return map;
+    }
+
+    function getLabelForSrc(src) {
+      const item = (state.library || []).find(i => i.src === src);
+      return item ? item.label : src.split('/').pop();
+    }
+
+    // --- RENDER TAB 1: SERVICES ---
+    function renderServicesTab() {
+      const container = document.getElementById('services-manager-grid');
+      container.innerHTML = Object.keys(SERVICE_LABELS).map(key => {
+        const svc = state.services[key] || { cover: '', gallery: [] };
+        const gallery = Array.isArray(svc.gallery) && svc.gallery.length ? svc.gallery : [svc.cover];
+
+        return `
+          <div class="slot-card">
+            <div class="slot-header">
+              <div>
+                <div class="slot-title">${SERVICE_LABELS[key]}</div>
+                <div class="slot-meta">ID Layanan: <code>service-${key}</code> • ${gallery.length} Foto di Galeri</div>
+              </div>
+              <button type="button" class="btn btn-sm" onclick="openServiceCoverPicker('${key}')">
+                Ganti Foto Sampul
+              </button>
+            </div>
+
+            <div class="cover-preview">
+              <img src="${svc.cover}" alt="${SERVICE_LABELS[key]}">
+              <div class="cover-path-tag">Sampul: ${svc.cover}</div>
+            </div>
+
+            <div class="gallery-box">
+              <div class="gallery-box-head">
+                <span>Galeri Pop-up Detail (${gallery.length} Foto)</span>
+                <button type="button" class="btn btn-sm btn-primary" onclick="openServiceGalleryPicker('${key}')">
+                  + Pilih / Tambah Foto Galeri
+                </button>
+              </div>
+              <div class="gallery-strip">
+                ${gallery.map((imgSrc, idx) => `
+                  <div class="gallery-thumb-item" title="${imgSrc}">
+                    <img src="${imgSrc}" alt="" loading="lazy">
+                    <span class="thumb-index-badge">#${idx + 1}</span>
+                    <div class="gallery-thumb-controls">
+                      ${idx > 0 ? `<button type="button" class="thumb-ctrl-btn" title="Geser Kiri" onclick="moveServiceGalleryPhoto('${key}', ${idx}, -1)">&larr;</button>` : ''}
+                      ${idx < gallery.length - 1 ? `<button type="button" class="thumb-ctrl-btn" title="Geser Kanan" onclick="moveServiceGalleryPhoto('${key}', ${idx}, 1)">&rarr;</button>` : ''}
+                      <button type="button" class="thumb-ctrl-btn" title="Jadikan Sampul" onclick="setServiceCoverFromGallery('${key}', '${imgSrc.replace(/'/g, "\\'")}')">&#9733;</button>
+                      ${gallery.length > 1 ? `<button type="button" class="thumb-ctrl-btn" title="Hapus dari Galeri" onclick="removeServiceGalleryPhoto('${key}', ${idx})">&times;</button>` : ''}
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.openServiceCoverPicker = function(key) {
+      const current = state.services[key]?.cover;
+      openPhotoPicker({
+        mode: 'single',
+        title: `Pilih Foto Sampul — ${SERVICE_LABELS[key]}`,
+        selected: current ? [current] : [],
+        onConfirm: (selectedArr) => {
+          if (!selectedArr.length) return;
+          const chosen = selectedArr[0];
+          state.services[key].cover = chosen;
+          if (!state.services[key].gallery.includes(chosen)) {
+            state.services[key].gallery.unshift(chosen);
+          }
+          persistPreviewState();
+          showToast(`Sampul ${SERVICE_LABELS[key]} diperbarui!`);
+        }
+      });
+    };
+
+    window.openServiceGalleryPicker = function(key) {
+      const currentGallery = state.services[key]?.gallery || [];
+      openPhotoPicker({
+        mode: 'multiple',
+        title: `Pilih Foto Galeri — ${SERVICE_LABELS[key]}`,
+        selected: [...currentGallery],
+        onConfirm: (selectedArr) => {
+          if (!selectedArr.length) return;
+          state.services[key].gallery = selectedArr;
+          if (!selectedArr.includes(state.services[key].cover)) {
+            state.services[key].cover = selectedArr[0];
+          }
+          persistPreviewState();
+          showToast(`Galeri ${SERVICE_LABELS[key]} (${selectedArr.length} foto) diperbarui!`);
+        }
+      });
+    };
+
+    window.moveServiceGalleryPhoto = function(key, idx, dir) {
+      const arr = state.services[key].gallery;
+      const target = idx + dir;
+      if (target < 0 || target >= arr.length) return;
+      [arr[idx], arr[target]] = [arr[target], arr[idx]];
+      persistPreviewState();
+    };
+
+    window.setServiceCoverFromGallery = function(key, src) {
+      state.services[key].cover = src;
+      persistPreviewState();
+      showToast(`Sampul ${SERVICE_LABELS[key]} diubah!`);
+    };
+
+    window.removeServiceGalleryPhoto = function(key, idx) {
+      const arr = state.services[key].gallery;
+      if (arr.length <= 1) return;
+      arr.splice(idx, 1);
+      if (!arr.includes(state.services[key].cover)) {
+        state.services[key].cover = arr[0];
+      }
+      persistPreviewState();
+    };
+
+    // --- RENDER TAB 2: PORTFOLIO PROJECTS ---
+    function renderPortfolioTab() {
+      const container = document.getElementById('portfolio-manager-grid');
+      container.innerHTML = (state.projects || []).map((proj, pIdx) => {
+        const gallery = Array.isArray(proj.gallery) && proj.gallery.length ? proj.gallery : [proj.image];
+        return `
+          <div class="slot-card">
+            <div class="slot-header">
+              <div>
+                <div class="slot-title">${proj.title}</div>
+                <div class="slot-meta">${proj.location} • Kategori: <code>${proj.category}</code></div>
+              </div>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="btn btn-sm" onclick="openProjectCoverPicker(${pIdx})">Ganti Sampul</button>
+                <button type="button" class="btn btn-sm btn-danger" onclick="deletePortfolioProject(${pIdx})">Hapus</button>
+              </div>
+            </div>
+
+            <div class="cover-preview">
+              <img src="${proj.image}" alt="${proj.title}">
+              <div class="cover-path-tag">Sampul: ${proj.image}</div>
+            </div>
+
+            <div class="form-row">
+              <div class="field">
+                <label>Nama Proyek</label>
+                <input type="text" value="${proj.title.replace(/"/g, '&quot;')}" onchange="updateProjectField(${pIdx}, 'title', this.value)">
+              </div>
+              <div class="field">
+                <label>Lokasi Proyek</label>
+                <input type="text" value="${(proj.location || '').replace(/"/g, '&quot;')}" onchange="updateProjectField(${pIdx}, 'location', this.value)">
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="field">
+                <label>Filter Kategori</label>
+                <select onchange="updateProjectField(${pIdx}, 'category', this.value)">
+                  ${['canopy', 'pagar', 'aluminium', 'railing', 'institusi', 'perumahan'].map(cat => `
+                    <option value="${cat}" ${proj.category === cat ? 'selected' : ''}>${cat.toUpperCase()}</option>
+                  `).join('')}
+                </select>
+              </div>
+              <div class="field">
+                <label>Label Badge Kartu</label>
+                <input type="text" value="${(proj.categoryLabel || '').replace(/"/g, '&quot;')}" onchange="updateProjectField(${pIdx}, 'categoryLabel', this.value)">
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Ringkasan Singkat (Tampil di Kartu)</label>
+              <textarea rows="2" onchange="updateProjectField(${pIdx}, 'shortDesc', this.value)">${proj.shortDesc || ''}</textarea>
+            </div>
+
+            <div class="gallery-box">
+              <div class="gallery-box-head">
+                <span>Galeri Proyek (${gallery.length} Foto)</span>
+                <button type="button" class="btn btn-sm btn-primary" onclick="openProjectGalleryPicker(${pIdx})">
+                  + Pilih / Tambah Foto Proyek
+                </button>
+              </div>
+              <div class="gallery-strip">
+                ${gallery.map((imgSrc, gIdx) => `
+                  <div class="gallery-thumb-item" title="${imgSrc}">
+                    <img src="${imgSrc}" alt="" loading="lazy">
+                    <span class="thumb-index-badge">#${gIdx + 1}</span>
+                    <div class="gallery-thumb-controls">
+                      ${gIdx > 0 ? `<button type="button" class="thumb-ctrl-btn" onclick="moveProjectGalleryPhoto(${pIdx}, ${gIdx}, -1)">&larr;</button>` : ''}
+                      ${gIdx < gallery.length - 1 ? `<button type="button" class="thumb-ctrl-btn" onclick="moveProjectGalleryPhoto(${pIdx}, ${gIdx}, 1)">&rarr;</button>` : ''}
+                      <button type="button" class="thumb-ctrl-btn" title="Jadikan Sampul" onclick="setProjectCover(${pIdx}, '${imgSrc.replace(/'/g, "\\'")}')">&#9733;</button>
+                      ${gallery.length > 1 ? `<button type="button" class="thumb-ctrl-btn" onclick="removeProjectGalleryPhoto(${pIdx}, ${gIdx})">&times;</button>` : ''}
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.updateProjectField = function(pIdx, field, val) {
+      if (!state.projects[pIdx]) return;
+      state.projects[pIdx][field] = val;
+      persistPreviewState();
+      showToast('Data proyek diperbarui!');
+    };
+
+    window.openProjectCoverPicker = function(pIdx) {
+      const proj = state.projects[pIdx];
+      openPhotoPicker({
+        mode: 'single',
+        title: `Pilih Foto Sampul — ${proj.title}`,
+        selected: [proj.image],
+        onConfirm: (selectedArr) => {
+          if (!selectedArr.length) return;
+          proj.image = selectedArr[0];
+          if (!proj.gallery.includes(proj.image)) proj.gallery.unshift(proj.image);
+          persistPreviewState();
+          showToast(`Sampul ${proj.title} diperbarui!`);
+        }
+      });
+    };
+
+    window.openProjectGalleryPicker = function(pIdx) {
+      const proj = state.projects[pIdx];
+      openPhotoPicker({
+        mode: 'multiple',
+        title: `Pilih Galeri Foto — ${proj.title}`,
+        selected: [...(proj.gallery || [proj.image])],
+        onConfirm: (selectedArr) => {
+          if (!selectedArr.length) return;
+          proj.gallery = selectedArr;
+          if (!selectedArr.includes(proj.image)) proj.image = selectedArr[0];
+          persistPreviewState();
+          showToast(`Galeri proyek (${selectedArr.length} foto) diperbarui!`);
+        }
+      });
+    };
+
+    window.moveProjectGalleryPhoto = function(pIdx, gIdx, dir) {
+      const arr = state.projects[pIdx].gallery;
+      const target = gIdx + dir;
+      if (target < 0 || target >= arr.length) return;
+      [arr[gIdx], arr[target]] = [arr[target], arr[gIdx]];
+      persistPreviewState();
+    };
+
+    window.setProjectCover = function(pIdx, src) {
+      state.projects[pIdx].image = src;
+      persistPreviewState();
+      showToast('Foto sampul proyek diubah!');
+    };
+
+    window.removeProjectGalleryPhoto = function(pIdx, gIdx) {
+      const proj = state.projects[pIdx];
+      if (proj.gallery.length <= 1) return;
+      proj.gallery.splice(gIdx, 1);
+      if (!proj.gallery.includes(proj.image)) proj.image = proj.gallery[0];
+      persistPreviewState();
+    };
+
+    window.deletePortfolioProject = function(pIdx) {
+      const proj = state.projects[pIdx];
+      if (!confirm(`Hapus proyek "${proj.title}" dari daftar portofolio?`)) return;
+      state.projects.splice(pIdx, 1);
+      persistPreviewState();
+      showToast('Proyek dihapus.');
+    };
+
+    document.getElementById('btn-add-project').addEventListener('click', () => {
+      openPhotoPicker({
+        mode: 'multiple',
+        title: 'Pilih Foto untuk Proyek Portofolio Baru',
+        selected: [],
+        onConfirm: (selectedArr) => {
+          const cover = selectedArr[0] || 'assets/images/canopy.jpg';
+          const gallery = selectedArr.length ? selectedArr : [cover];
+          const newId = 'proyek-' + Date.now().toString().slice(-5);
+          state.projects.unshift({
+            id: newId,
+            title: "Proyek Baru Ifolala Jaya",
+            category: "canopy",
+            categoryLabel: "Hunian Pribadi",
+            location: "Tangerang, Banten",
+            image: cover,
+            gallery: gallery,
+            shortDesc: "Dokumentasi pengerjaan fabrikasi dan instalasi konstruksi las oleh tim Ifolala Jaya.",
+            fullDesc: "Pengerjaan konstruksi dengan material berkualitas tinggi sesuai spesifikasi yang disepakati bersama klien. Dikerjakan dengan las penuh, dempul halus, cat epoxy primer anti-karat, dan pemasangan presisi di lokasi.",
+            specs: [
+              { label: "Layanan", val: "Konstruksi & Bengkel Las Custom" },
+              { label: "Lokasi", val: "Tangerang & Jabodetabek" },
+              { label: "Material", val: "Besi Hollow Galvanis / Aluminium SNI" },
+              { label: "Status Proyek", val: "Selesai Terpasang 100%" }
+            ],
+            waMessage: "Halo Ifolala Jaya, saya tertarik dengan proyek di portofolio Anda dan ingin berkonsultasi."
+          });
+          persistPreviewState();
+          showToast('Proyek baru ditambahkan di urutan pertama!');
+        }
+      });
+    });
+
+    // --- RENDER TAB 3: SITE HERO & WORKSHOP ---
+    function renderSiteTab() {
+      const container = document.getElementById('site-manager-grid');
+      const slots = [
+        { key: 'hero', title: 'Hero Background Utama', desc: 'Tampil penuh satu layar di bagian paling atas halaman utama.' },
+        { key: 'workshop', title: 'Foto Bengkel / Tentang Kami', desc: 'Tampil mendampingi profil "Dua Dekade Menempa Baja".' }
+      ];
+
+      container.innerHTML = slots.map(slot => {
+        const item = state.site[slot.key] || { src: '', alt: '' };
+        return `
+          <div class="slot-card">
+            <div class="slot-header">
+              <div>
+                <div class="slot-title">${slot.title}</div>
+                <div class="slot-meta">${slot.desc}</div>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" onclick="openSiteSlotPicker('${slot.key}', '${slot.title}')">
+                Pilih Foto Lain
+              </button>
+            </div>
+            <div class="cover-preview" style="height: 290px;">
+              <img src="${item.src}" alt="${item.alt}">
+              <div class="cover-path-tag">${item.src}</div>
+            </div>
+            <div class="field">
+              <label>Teks Alternatif SEO (Alt Text)</label>
+              <input type="text" value="${(item.alt || '').replace(/"/g, '&quot;')}" onchange="updateSiteAlt('${slot.key}', this.value)">
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.openSiteSlotPicker = function(slotKey, title) {
+      openPhotoPicker({
+        mode: 'single',
+        title: `Pilih ${title}`,
+        selected: [state.site[slotKey]?.src],
+        onConfirm: (selectedArr) => {
+          if (!selectedArr.length) return;
+          state.site[slotKey].src = selectedArr[0];
+          persistPreviewState();
+          showToast(`${title} berhasil diganti!`);
+        }
+      });
+    };
+
+    window.updateSiteAlt = function(slotKey, val) {
+      state.site[slotKey].alt = val;
+      persistPreviewState();
+      showToast('Alt text diperbarui!');
+    };
+
+    // --- RENDER TAB 4: LIBRARY (51 PHOTOS) ---
+    function renderLibraryTab() {
+      const usageMap = getUsageMap();
+      const grid = document.getElementById('library-manager-grid');
+      const items = (state.library || []).filter(item => {
+        const usages = usageMap.get(item.src) || [];
+        const isUsed = usages.length > 0;
+        if (activeLibFilter === 'used' && !isUsed) return false;
+        if (activeLibFilter === 'unused' && isUsed) return false;
+        if (activeLibFilter === 'images' && item.folder !== 'images') return false;
+        if (activeLibFilter === 'assets/images' && item.folder !== 'assets/images') return false;
+        if (libSearchQuery) {
+          const q = libSearchQuery.toLowerCase();
+          const matchLabel = (item.label || '').toLowerCase().includes(q);
+          const matchSrc = (item.src || '').toLowerCase().includes(q);
+          if (!matchLabel && !matchSrc) return false;
+        }
+        return true;
+      });
+
+      grid.innerHTML = items.map(item => {
+        const usages = usageMap.get(item.src) || [];
+        const isUsed = usages.length > 0;
+        return `
+          <div class="lib-card ${isUsed ? 'is-used' : ''}">
+            <div class="lib-thumb" onclick="openLightbox('${item.src.replace(/'/g, "\\'")}', '${(item.label || '').replace(/'/g, "\\'")}')">
+              <img src="${item.src}" alt="${item.label}" loading="lazy">
+              <span class="lib-folder-tag">${item.folder}</span>
+              <span class="lib-status-tag ${isUsed ? 'used' : 'unused'}">
+                ${isUsed ? `Dipakai (${usages.length})` : 'Belum Dipakai'}
+              </span>
+            </div>
+            <div class="lib-body">
+              <input type="text" class="lib-label-input" value="${(item.label || '').replace(/"/g, '&quot;')}"
+                title="Klik untuk memberi nama/catatan foto ini"
+                onchange="updateLibraryLabel('${item.id}', this.value)">
+              <div class="lib-meta">
+                ${item.width ? `${item.width}&times;${item.height}px • ${item.sizeKB} KB<br>` : ''}
+                ${item.src}
+              </div>
+              <div class="lib-usages">
+                ${isUsed
+                  ? usages.map(u => `<span class="usage-chip">${u}</span>`).join('')
+                  : `<span class="slot-meta">Belum dipasang di slot mana pun</span>`
+                }
+              </div>
+              <div style="margin-top: 6px; display:flex; gap:6px;">
+                <button type="button" class="btn btn-sm" style="width:100%; justify-content:center;"
+                  onclick="openLightbox('${item.src.replace(/'/g, "\\'")}', '${(item.label || '').replace(/'/g, "\\'")}')">
+                  Perbesar &amp; Pasang Cepat
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.updateLibraryLabel = function(id, newLabel) {
+      const target = (state.library || []).find(i => i.id === id);
+      if (target) {
+        target.label = newLabel;
+        persistPreviewState();
+        showToast('Label foto disimpan!');
+      }
+    };
+
+    // Library Filter & Search Listeners
+    document.querySelectorAll('[data-lib-filter]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-lib-filter]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeLibFilter = btn.getAttribute('data-lib-filter');
+        renderLibraryTab();
+      });
+    });
+
+    document.getElementById('library-search').addEventListener('input', (e) => {
+      libSearchQuery = e.target.value.trim();
+      renderLibraryTab();
+    });
+
+    document.getElementById('btn-register-custom-path').addEventListener('click', () => {
+      const customPath = prompt('Masukkan path relatif foto baru (misal: images/foto-proyek-baru.jpg):');
+      if (!customPath) return;
+      const clean = customPath.trim().replace(/\\/g, '/');
+      if (clean.includes('..') || !/^(?:assets\/images\/|images\/)[a-zA-Z0-9_\-./ ()]+\.(?:jpg|jpeg|png|webp|avif)$/i.test(clean)) {
+        alert('Path ditolak! Hanya boleh dari folder images/ atau assets/images/ dengan ekstensi gambar valid (.jpg, .jpeg, .png, .webp).');
+        return;
+      }
+      if ((state.library || []).some(i => i.src === clean)) {
+        alert('Foto tersebut sudah terdaftar di pustaka!');
+        return;
+      }
+      state.library.unshift({
+        id: 'custom-' + Date.now(),
+        src: clean,
+        label: clean.split('/').pop(),
+        folder: clean.startsWith('assets/') ? 'assets/images' : 'images'
+      });
+      persistPreviewState();
+      showToast('Foto baru ditambahkan ke pustaka!');
+    });
+
+    // --- PHOTO PICKER MODAL ---
+    function openPhotoPicker({ mode, title, selected, onConfirm }) {
+      pickerConfig = {
+        mode,
+        selected: Array.isArray(selected) ? [...selected] : [],
+        onConfirm
+      };
+      document.getElementById('picker-title').textContent = title || 'Pilih Foto';
+      document.getElementById('picker-subtitle').textContent = mode === 'multiple'
+        ? 'Klik beberapa foto untuk memilih/membatalkan. Urutan klik menentukan urutan slide galeri.'
+        : 'Klik satu foto untuk mengganti gambar pada slot ini.';
+      renderPickerGrid();
+      document.getElementById('photo-picker-modal').classList.add('active');
+    }
+
+    function closePhotoPicker() {
+      document.getElementById('photo-picker-modal').classList.remove('active');
+    }
+
+    function renderPickerGrid() {
+      const folderFilter = document.getElementById('picker-folder-filter').value;
+      const usageMap = getUsageMap();
+      const grid = document.getElementById('picker-grid');
+
+      const filtered = (state.library || []).filter(item => {
+        if (folderFilter === 'unused') return !(usageMap.get(item.src)?.length);
+        if (folderFilter === 'images') return item.folder === 'images';
+        if (folderFilter === 'assets/images') return item.folder === 'assets/images';
+        return true;
+      });
+
+      grid.innerHTML = filtered.map(item => {
+        const idx = pickerConfig.selected.indexOf(item.src);
+        const isSelected = idx !== -1;
+        return `
+          <div class="picker-item ${isSelected ? 'selected' : ''}" onclick="togglePickerPhoto('${item.src.replace(/'/g, "\\'")}')">
+            <img src="${item.src}" alt="${item.label}" loading="lazy">
+            <span class="picker-check">${pickerConfig.mode === 'multiple' ? (idx + 1) : '✓'}</span>
+            <div class="picker-item-caption" title="${item.label}">${item.label}</div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('picker-selection-info').textContent =
+        `${pickerConfig.selected.length} foto dipilih`;
+    }
+
+    window.togglePickerPhoto = function(src) {
+      if (pickerConfig.mode === 'single') {
+        pickerConfig.selected = [src];
+      } else {
+        const idx = pickerConfig.selected.indexOf(src);
+        if (idx >= 0) {
+          pickerConfig.selected.splice(idx, 1);
+        } else {
+          pickerConfig.selected.push(src);
+        }
+      }
+      renderPickerGrid();
+    };
+
+    document.getElementById('picker-folder-filter').addEventListener('change', renderPickerGrid);
+    document.getElementById('picker-close-btn').addEventListener('click', closePhotoPicker);
+    document.getElementById('picker-cancel-btn').addEventListener('click', closePhotoPicker);
+    document.getElementById('picker-confirm-btn').addEventListener('click', () => {
+      if (typeof pickerConfig.onConfirm === 'function') {
+        pickerConfig.onConfirm(pickerConfig.selected);
+      }
+      closePhotoPicker();
+    });
+
+    // --- LIGHTBOX & QUICK ASSIGN ---
+    window.openLightbox = function(src, label) {
+      document.getElementById('lightbox-title').textContent = label || 'Preview Foto';
+      document.getElementById('lightbox-img').src = src;
+      document.getElementById('lightbox-path').textContent = src;
+
+      const quickContainer = document.getElementById('lightbox-quick-assign');
+      quickContainer.innerHTML = `
+        <select id="quick-assign-target" style="background:var(--surface); border:1px solid var(--border); padding:7px 10px; font-size:13px;">
+          <option value="">-- Pasang Cepat Foto Ini Ke... --</option>
+          <optgroup label="Galeri Layanan (Tambah ke Slide)">
+            ${Object.entries(SERVICE_LABELS).map(([k, v]) => `<option value="svc:${k}">+ Galeri Layanan: ${v}</option>`).join('')}
+          </optgroup>
+          <optgroup label="Galeri Proyek Portofolio (Tambah ke Slide)">
+            ${(state.projects || []).map((p, idx) => `<option value="proj:${idx}">+ Galeri Proyek: ${p.title}</option>`).join('')}
+          </optgroup>
+        </select>
+        <button type="button" class="btn btn-primary btn-sm" onclick="applyQuickAssign('${src.replace(/'/g, "\\'")}')">
+          Pasang
+        </button>
+      `;
+
+      document.getElementById('lightbox-modal').classList.add('active');
+    };
+
+    window.closeLightbox = function() {
+      document.getElementById('lightbox-modal').classList.remove('active');
+    };
+
+    window.applyQuickAssign = function(src) {
+      const val = document.getElementById('quick-assign-target').value;
+      if (!val) return;
+      const [type, key] = val.split(':');
+      if (type === 'svc') {
+        const gal = state.services[key].gallery;
+        if (!gal.includes(src)) gal.push(src);
+        persistPreviewState();
+        showToast(`Ditambahkan ke Galeri ${SERVICE_LABELS[key]}!`);
+      } else if (type === 'proj') {
+        const proj = state.projects[Number(key)];
+        if (proj) {
+          if (!proj.gallery.includes(src)) proj.gallery.push(src);
+          persistPreviewState();
+          showToast(`Ditambahkan ke Galeri Proyek ${proj.title}!`);
+        }
+      }
+      closeLightbox();
+    };
+
+    // --- GENERATE `js/images-config.js` FILE CONTENT ---
+    function generateConfigFileContent() {
+      const jsonString = JSON.stringify(state, null, 2);
+      return `/**
+ * ============================================================================
+ * IFOLALA JAYA — PUSAT KONFIGURASI ASET GAMBAR & PORTOFOLIO (SINGLE SOURCE OF TRUTH)
+ * ============================================================================
+ * Dihasilkan melalui Visual Image Manager (image-manager.html)
+ * Terakhir diperbarui: ${new Date().toISOString().slice(0, 10)}
+ */
+
+const IFOLALA_IMAGE_CONFIG = ${jsonString};
+
+window.IFOLALA_IMAGES_DEFAULT = IFOLALA_IMAGE_CONFIG;
+
+(function initImageConfigStore() {
+  let activeConfig = IFOLALA_IMAGE_CONFIG;
+  try {
+    // SECURITY: Hanya izinkan localStorage preview override di environment lokal (localhost / file://)
+    const isLocalEnv =
+      location.protocol === "file:" ||
+      location.hostname === "localhost" ||
+      location.hostname === "127.0.0.1" ||
+      location.hostname === "::1";
+
+    if (isLocalEnv) {
+      const rawOverride = localStorage.getItem("ifolala_image_config_override");
+      if (rawOverride) {
+        const parsed = JSON.parse(rawOverride);
+        if (parsed && parsed.site && parsed.services && Array.isArray(parsed.projects)) {
+          activeConfig = {
+            ...IFOLALA_IMAGE_CONFIG,
+            ...parsed,
+            library: parsed.library || IFOLALA_IMAGE_CONFIG.library
+          };
+        }
+      }
+    }
+  } catch (e) {
+    console.warn("Gagal membaca preview konfigurasi lokal:", e);
+  }
+  window.IFOLALA_IMAGES = activeConfig;
+})();
+`;
+    }
+
+    // Save directly to `js/images-config.js` using File System Access API (or download fallback)
+    document.getElementById('btn-save-file').addEventListener('click', async () => {
+      const content = generateConfigFileContent();
+      if (window.showSaveFilePicker) {
+        try {
+          const handle = await window.showSaveFilePicker({
+            suggestedName: 'images-config.js',
+            types: [{
+              description: 'JavaScript Config File',
+              accept: { 'text/javascript': ['.js'] }
+            }]
+          });
+          const writable = await handle.createWritable();
+          await writable.write(content);
+          await writable.close();
+          localStorage.removeItem('ifolala_image_config_override');
+          document.getElementById('unsaved-indicator').textContent = 'Tersimpan Permanen ke File!';
+          showToast('Berhasil disimpan langsung ke images-config.js!');
+          return;
+        } catch (err) {
+          if (err.name === 'AbortError') return;
+        }
+      }
+
+      // Fallback download
+      const blob = new Blob([content], { type: 'text/javascript;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'images-config.js';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('File images-config.js diunduh! Simpan ke folder js/images-config.js.');
+    });
+
+    document.getElementById('btn-copy-code').addEventListener('click', async () => {
+      const content = generateConfigFileContent();
+      await navigator.clipboard.writeText(content);
+      showToast('Kode js/images-config.js berhasil disalin ke Clipboard!');
+    });
+
+    document.getElementById('btn-reset-default').addEventListener('click', () => {
+      if (!confirm('Kembalikan seluruh susunan gambar ke bawaan awal file js/images-config.js?')) return;
+      localStorage.removeItem('ifolala_image_config_override');
+      state = JSON.parse(JSON.stringify(window.IFOLALA_IMAGES_DEFAULT));
+      const badge = document.getElementById('unsaved-indicator');
+      badge.textContent = 'Sinkron dengan Konfigurasi';
+      badge.style.color = '';
+      renderAll();
+      showToast('Direset ke konfigurasi awal.');
+    });
+
+    // Tab Navigation
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.getAttribute('data-tab')).classList.add('active');
+      });
+    });
+
+    function updateSummaryStats() {
+      const usageMap = getUsageMap();
+      const total = (state.library || []).length;
+      let usedCount = 0;
+      (state.library || []).forEach(item => {
+        if ((usageMap.get(item.src) || []).length > 0) usedCount++;
+      });
+      document.getElementById('stat-total').textContent = total;
+      document.getElementById('stat-used').textContent = usedCount;
+      document.getElementById('stat-unused').textContent = total - usedCount;
+    }
+
+    function renderAll() {
+      updateSummaryStats();
+      renderServicesTab();
+      renderPortfolioTab();
+      renderSiteTab();
+      renderLibraryTab();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
+

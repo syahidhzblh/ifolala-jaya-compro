@@ -1,0 +1,17 @@
+{
+  "name": "ifolala-jaya-cms",
+  "version": "2.0.0",
+  "description": "Self-Hosted Node.js CMS & Company Profile Website for Ifolala Jaya",
+  "type": "module",
+  "main": "server.mjs",
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node --watch server.mjs",
+    "sync-images": "node scripts/sync-images.mjs"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "private": true
+}
+

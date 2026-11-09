@@ -1435,8 +1435,6 @@ function renderProfilePanel() {
       </div>
     </div>
   `;
-
-  refreshTypoPreview(typo.displayFont, typo.bodyFont);
 }
 
 // ============================================================================
